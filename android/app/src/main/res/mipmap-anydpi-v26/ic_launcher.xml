@@ -1,9 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Adaptive launcher icon  (API 26+).
+
+    WHY THE INSET:
+    Android crops the foreground layer to a 66% "safe zone" regardless of
+    the mask shape (circle on Pixel, squircle on Samsung, teardrop, etc.).
+    Without an inset the outer 17% on every edge is clipped — the rooster's
+    comb / tail get cut off.
+    14% inset → art occupies 72% of the layer → fully inside the safe zone
+    for every shape launcher.  If the art still looks too small bump to 16%;
+    if corners still clip, drop to 12%.
+
+    DO NOT let flutter_launcher_icons overwrite this file — it resets to
+    the edge-to-edge default which breaks circular masks.
+-->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-  <background android:drawable="@color/ic_launcher_background"/>
-  <foreground>
-      <inset
-          android:drawable="@drawable/ic_launcher_foreground"
-          android:inset="16%" />
-  </foreground>
+    <!-- Dark warm-black to match the shadow areas in icon2's corners. -->
+    <background android:drawable="@color/launch_bg"/>
+    <!--
+        Foreground: the raw icon2 art placed inside drawable-nodpi so
+        Android never DPI-scales it.  The inset tag adds padding inside
+        the adaptive mask; no custom preprocessing needed.
+    -->
+    <foreground>
+        <inset
+            android:drawable="@drawable/icon2"
+            android:inset="14%" />
+    </foreground>
 </adaptive-icon>

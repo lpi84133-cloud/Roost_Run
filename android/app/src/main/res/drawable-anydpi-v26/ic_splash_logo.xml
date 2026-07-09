@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 12+ splash animated-icon  (windowSplashScreenAnimatedIcon).
+
+    Must be an AdaptiveIconDrawable — if you pass a flat PNG the system
+    silently falls back to the launcher icon, which then gets over-masked
+    and looks clipped.  Using the same <adaptive-icon> structure as the
+    launcher ensures the splash icon is pixel-identical to the home-screen
+    tile in every mask shape.
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/launch_bg"/>
+    <foreground>
+        <inset
+            android:drawable="@drawable/icon2"
+            android:inset="14%" />
+    </foreground>
+</adaptive-icon>

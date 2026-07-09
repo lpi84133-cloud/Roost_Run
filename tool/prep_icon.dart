@@ -1,46 +1,44 @@
 import 'dart:io';
 import 'package:image/image.dart' as img;
 
-/// Builds an adaptive-icon foreground that fills the whole icon surface.
+/// Builds an adaptive-icon foreground from assets/icon2.png.
 ///
-/// Android scales the adaptive foreground layer down into its safe zone
-/// (~66%), which normally leaves empty edges. To make the launcher icon
-/// look edge-to-edge, we pre-zoom the source so that after that scaling the
-/// artwork still fills the visible masked area.
+/// Android scales the adaptive foreground layer down to its ~66% safe zone.
+/// To make the icon look edge-to-edge we pre-zoom the source so that after
+/// Android's downscale the chicken still fills the visible masked area.
+/// zoom=1.55 → after Android's ~0.66 reduction the bird fills ~100 % of mask.
 void main() {
-  final srcFile = File('assets/Icon.png');
-  final src = img.decodePng(srcFile.readAsBytesSync());
-  if (src == null) {
-    stderr.writeln('Could not decode assets/Icon.png');
+  final File source = File('assets/icon2.png');
+  final img.Image? decoded = img.decodePng(source.readAsBytesSync());
+  if (decoded == null) {
+    stderr.writeln('Could not decode assets/icon2.png');
     exit(1);
   }
 
-  stdout.writeln('Source icon: ${src.width}x${src.height}');
+  stdout.writeln('Source: ${decoded.width}x${decoded.height}');
 
-  // Work on a large square canvas for crisp results.
-  const canvas = 1024;
-  final square = img.copyResizeCropSquare(src, size: canvas);
+  const int canvas = 1024;
+  const double zoom = 1.58; // compensates Android adaptive safe-zone shrink
 
-  // Zoom factor compensates Android's adaptive safe-zone down-scaling so the
-  // artwork bleeds to the edges of the icon with no empty borders.
-  const zoom = 1.5;
-  final zoomedSize = (canvas * zoom).round();
-  final zoomed = img.copyResize(
-    square,
+  final int zoomedSize = (canvas * zoom).round();
+
+  // Square-crop → upscale
+  final img.Image squared = img.copyResizeCropSquare(decoded, size: canvas);
+  final img.Image zoomed = img.copyResize(
+    squared,
     width: zoomedSize,
     height: zoomedSize,
     interpolation: img.Interpolation.cubic,
   );
 
-  final dx = ((zoomed.width - canvas) / 2).round();
-  // Bias the crop window upward (i.e. keep more of the top of the source)
-  // so the character's head/comb - which sits close to the top edge of the
-  // artwork - isn't clipped once Android masks the icon into a circle. This
-  // shifts the whole subject a little lower within the final square.
-  const verticalBiasUp = 230;
-  final centeredDy = ((zoomed.height - canvas) / 2).round();
-  final dy = (centeredDy - verticalBiasUp).clamp(0, zoomed.height - canvas);
-  final foreground = img.copyCrop(
+  // Center-crop back to canvas; shift crop slightly upward so the comb
+  // is fully visible (verticalBias > 0 moves crop window up = shows more top).
+  final int dx = ((zoomed.width - canvas) / 2).round();
+  const int verticalBias = 60; // px to raise the crop window
+  final int baseDy = ((zoomed.height - canvas) / 2).round();
+  final int dy = (baseDy - verticalBias).clamp(0, zoomed.height - canvas);
+
+  final img.Image foreground = img.copyCrop(
     zoomed,
     x: dx,
     y: dy,

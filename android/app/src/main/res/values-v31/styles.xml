@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 12+ (API 31+) splash overrides.
+
+    Android 12 introduced the SplashScreen API.  The two attributes below
+    are the only correct way to customise the cold-start splash on 12+:
+
+      windowSplashScreenBackground  — fills the whole screen behind the icon.
+      windowSplashScreenAnimatedIcon — MUST be AdaptiveIconDrawable;
+          a flat PNG is silently ignored and the system falls back to the
+          launcher icon, which then looks over-clipped by the mask.
+
+    The launch_bg colour and ic_splash_logo drawable are defined in
+    values/colors.xml and drawable-anydpi-v26/ic_splash_logo.xml.
+-->
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@color/launch_background</item>
+        <!-- Android 12+ splash screen -->
+        <item name="android:windowSplashScreenBackground">@color/launch_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">?android:colorBackground</item>
+    </style>
+</resources>
